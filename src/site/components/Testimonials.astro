@@ -1,0 +1,76 @@
+---
+/**
+ * Reviews: real client reviews, word for word, each in viewfinder marks with
+ * the author's name and role as confirmed, the task it was left for, and a
+ * rating or date only when the original has them. A static grid: every review
+ * is readable in full without a carousel or any script. One column on phones
+ * and tablets; from 1024 px the three cards form one row of equal height,
+ * captions at the bottom.
+ */
+import { publishableTestimonials } from '../../lib/portfolio';
+import { content } from '../content';
+
+// Only reviews whose authors agreed to publication.
+const testimonials = publishableTestimonials(content.testimonials).filter((t) => !t.placeholder);
+const rating = (value: number) => value.toFixed(1).replace('.', ',');
+const MONTHS = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+/** "2026-06-09" → "9 июня 2026" (no locale data needed at build time). */
+const longDate = (iso: string) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day ?? ''} ${MONTHS[(month ?? 1) - 1] ?? ''} ${year ?? ''}`;
+};
+---
+
+{testimonials.length > 0 && (
+  <section id="testimonials" class="border-t-2 border-volt">
+    <div class="kadr-wrap py-16 lg:py-24">
+      <div class="grid gap-x-6 gap-y-5 lg:grid-cols-12">
+        <h2 class="kadr-h2 lg:col-span-5">Отзывы</h2>
+        <p class="max-w-[24em] text-lg leading-relaxed font-medium lg:col-span-7 lg:pt-3">
+          Что говорят заказчики о совместной работе.
+        </p>
+      </div>
+      <ul class="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-3" data-testimonials>
+        {testimonials.map((t) => (
+          <li class="kadr-frame relative" data-testimonial={t.id}>
+            <span class="vf" aria-hidden="true"></span>
+            <figure class="m-0 flex h-full flex-col px-6.5 py-6 sm:px-8 sm:py-8 lg:px-6">
+              <blockquote class="m-0 mb-6 max-w-[26em] text-lg leading-relaxed font-semibold whitespace-pre-line">
+                {t.quote}
+              </blockquote>
+              <figcaption class="mt-auto border-t-2 border-volt pt-4">
+                <span class="kadr-author block text-xl font-extrabold tracking-[-0.01em]">
+                  {t.author}
+                </span>
+                {t.role && <span class="mt-1 block text-sm font-semibold">{t.role}</span>}
+                {t.context && (
+                  <span class="mt-1 block text-sm font-medium">Задание «{t.context}»</span>
+                )}
+                {(t.rating !== undefined || t.date) && (
+                  <span class="mt-1 block text-sm font-medium">
+                    {t.rating !== undefined && <>Оценка: {rating(t.rating)} из 5</>}
+                    {t.rating !== undefined && t.date && <br />}
+                    {t.date && <time datetime={t.date}>{longDate(t.date)}</time>}
+                  </span>
+                )}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

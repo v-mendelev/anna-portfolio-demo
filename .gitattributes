@@ -1,0 +1,22 @@
+# Normalise line endings: LF in the repo and working tree on every OS
+# (Prettier enforces "endOfLine": "lf"), except Windows-only scripts.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary
+
+# Archive exports (GitHub tarball/zip) write the commit SHA into this file;
+# hosts that build from an archive without .git read it (scripts/build-info.ts).
+scripts/build-commit.txt export-subst

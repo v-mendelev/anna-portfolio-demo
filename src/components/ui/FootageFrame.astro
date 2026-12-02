@@ -1,0 +1,169 @@
+---
+/**
+ * A frame of footage. Renders real media when provided (poster image and/or
+ * video), otherwise a painted placeholder in the project's colour story with
+ * a visible "Заглушка" label. Media keys resolve through `media()` (public/media/
+ * or the CDN in PUBLIC_MEDIA_BASE_URL).
+ */
+import PlaceholderTag from './PlaceholderTag.astro';
+import { media } from '../../lib/media';
+import type { FrameTone } from '../../lib/portfolio';
+
+export interface Props {
+  /** Placeholder colours; real media does not need them. */
+  tone?: FrameTone;
+  /**
+   * CSS aspect-ratio, e.g. "16 / 9", "2.39 / 1", "4 / 5", "1". Pass `null` to
+   * leave it to classes (responsive ratios such as `aspect-video lg:aspect-[4/5]`).
+   */
+  ratio?: string | null;
+  /** Accessible description of what the frame shows / will show. */
+  description: string;
+  poster?: string;
+  /** AVIF version of `poster` (images only), offered first. */
+  posterAvif?: string;
+  video?: string;
+  placeholder?: boolean;
+  /** Text after the placeholder label, e.g. "кадр из ролика". */
+  placeholderDetail?: string;
+  /** Classes for the placeholder label (position, colours). */
+  tagClass?: string;
+  /**
+   * Render the placeholder label inside the frame. Set false only when the
+   * surrounding caption renders its own PlaceholderTag.
+   */
+  tag?: boolean;
+  class?: string;
+  /** Load eagerly (first viewport only). */
+  eager?: boolean;
+  /** Placeholder horizon: "hard" reads as a scene, "soft" sits quietly behind text. */
+  horizon?: 'hard' | 'soft';
+  /**
+   * Placeholder painting. "scene" paints a sky/horizon stand-in; "none" paints
+   * nothing, so a concept can draw its own slate (via classes and the slot)
+   * while the frame keeps its ratio, accessible description and label.
+   */
+  paint?: 'scene' | 'none';
+  /**
+   * Render a real video as a player (controls, sound, no loop) instead of a
+   * silent looping clip. Use for showreels and project videos.
+   */
+  player?: boolean;
+}
+
+const {
+  tone = { from: '#0b16a8', to: '#e6e8ff' },
+  ratio = '16 / 9',
+  description,
+  poster,
+  posterAvif,
+  video,
+  placeholder = !poster && !video,
+  placeholderDetail,
+  tagClass = 'absolute bottom-3 left-3 rounded-sm bg-black/55 px-2 py-1 text-xs text-white',
+  class: className,
+  eager = false,
+  tag = true,
+  horizon = 'hard',
+  paint = 'scene',
+  player = false,
+} = Astro.props;
+
+const style = [
+  ratio === null ? '' : `aspect-ratio: ${ratio}`,
+  `--tone-from: ${tone.from}`,
+  `--tone-to: ${tone.to}`,
+  `--horizon: ${tone.horizon ?? 58}%`,
+  `--sun-x: ${tone.sunX ?? 72}%`,
+  `--sun-y: ${tone.sunY ?? 30}%`,
+]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<figure
+  class:list={['footage relative isolate m-0 overflow-hidden', className]}
+  style={style}
+  data-footage
+>
+  {video && player ? (
+    <video
+      class="absolute inset-0 h-full w-full bg-black object-contain"
+      src={media(video)}
+      poster={poster ? media(poster) : undefined}
+      controls
+      playsinline
+      preload="none"
+      aria-label={description}
+    />
+  ) : video ? (
+    <video
+      class="absolute inset-0 h-full w-full object-cover"
+      src={media(video)}
+      poster={poster ? media(poster) : undefined}
+      muted
+      playsinline
+      loop
+      preload="none"
+      aria-label={description}
+    />
+  ) : poster ? (
+    <picture>
+      {posterAvif && <source srcset={media(posterAvif)} type="image/avif" />}
+      <img
+        class="absolute inset-0 h-full w-full object-cover"
+        src={media(poster)}
+        alt={description}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        decoding="async"
+      />
+    </picture>
+  ) : (
+    <div
+      class:list={[
+        'absolute inset-0',
+        paint === 'scene' && 'footage-paint',
+        paint === 'scene' && horizon === 'soft' && 'footage-paint--soft',
+      ]}
+      role="img"
+      aria-label={description}
+    />
+  )}
+  <slot />
+  {placeholder && tag && <PlaceholderTag detail={placeholderDetail} class={tagClass} />}
+</figure>
+
+<style>
+  /* Painted stand-in for footage: sky-to-ground grade, a light source and a
+     low horizon, so placeholders read as frames rather than flat gradients. */
+  .footage-paint {
+    background:
+      radial-gradient(
+        120% 70% at var(--sun-x) var(--sun-y),
+        color-mix(in oklab, var(--tone-to) 85%, white) 0%,
+        transparent 45%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--tone-from) 70%, var(--tone-to)) 0%,
+        var(--tone-to) var(--horizon),
+        color-mix(in oklab, var(--tone-from) 85%, black) calc(var(--horizon) + 0.6%),
+        var(--tone-from) 100%
+      );
+  }
+  .footage-paint--soft {
+    background:
+      radial-gradient(
+        120% 70% at var(--sun-x) var(--sun-y),
+        color-mix(in oklab, var(--tone-to) 85%, white) 0%,
+        transparent 45%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--tone-from) 70%, var(--tone-to)) 0%,
+        var(--tone-to) 45%,
+        var(--tone-from) 85%
+      );
+  }
+</style>

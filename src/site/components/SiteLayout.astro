@@ -1,0 +1,31 @@
+---
+/**
+ * Page shell for every page of the site: the shared BaseLayout plus the
+ * KADR theme (white paper, black text), its stylesheet and the site font.
+ */
+import BaseLayout, { type Props as BaseProps } from '../../layouts/BaseLayout.astro';
+import FontFaces from '../../components/ui/FontFaces.astro';
+import { fontSets } from '../fonts';
+import { siteConfig } from '../site.config';
+import '../kadr.css';
+
+export type Props = Omit<BaseProps, 'bodyClass' | 'skipLinkClass'>;
+---
+
+<BaseLayout
+  {...Astro.props}
+  bodyClass="bg-paper font-kadr text-pitch"
+  skipLinkClass="bg-volt text-paper focus-visible:outline-volt"
+>
+  <FontFaces slot="head" set={fontSets.site} />
+  <slot name="head" slot="head" />
+  {siteConfig.demo && (
+    <p
+      class="bg-volt px-4 py-2 text-center text-sm leading-snug font-semibold text-paper"
+      data-testid="demo-notice"
+    >
+      {siteConfig.demo.notice}
+    </p>
+  )}
+  <slot />
+</BaseLayout>

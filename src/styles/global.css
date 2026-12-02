@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens.
+ * Components must use tokens (bg-paper, text-volt, font-kadr, ...) instead of
+ * raw colours so the theme can be changed in one place.
+ *
+ * Base tokens: neutral starter theme (reusable defaults).
+ * Site tokens: the KADR identity below. Fonts are self-hosted
+ * (@fontsource-variable/onest) and declared per page via FontFaces.
+ */
+@theme {
+  /* Base (starter) */
+  --color-surface: #fafaf9;
+  --color-surface-raised: #ffffff;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-line: #e7e5e4;
+  --color-accent: #1a2bff;
+  --color-accent-ink: #ffffff;
+
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+  --container-page: 72rem;
+  --container-wide: 90rem;
+
+  /*
+   * Site identity (the KADR design): white paper, ONE saturated accent —
+   * electric blue — for headings, frames and primary actions, and black for
+   * running text and descriptions.
+   * Contrast on white: volt 7.41:1, volt-deep 12.39:1, pitch 21:1 (all AA for
+   * any text size); white on volt 7.41:1. volt-tint is a fill only
+   * (1.21:1 on white): never text, never a border that must be seen.
+   */
+  --color-paper: #ffffff;
+  --color-volt: #1a2bff;
+  --color-volt-deep: #0b16a8;
+  --color-volt-tint: #e6e8ff;
+  --color-pitch: #000000;
+
+  /* One family for display and text: Onest (see src/site/fonts.ts). */
+  --font-kadr: 'Onest Variable', 'Onest Variable Fallback', sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply min-h-dvh bg-surface font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

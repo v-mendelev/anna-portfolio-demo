@@ -1,0 +1,11 @@
+---
+/** Legacy URL (design concept chooser) → home page. See src/site/redirects.ts. */
+import RedirectLayout from '../../layouts/RedirectLayout.astro';
+import { LEGACY_TARGET } from '../../site/redirects';
+import { content } from '../../site/content';
+---
+
+<RedirectLayout
+  to={LEGACY_TARGET}
+  label={`Сайт ${content.person.nameGenitive ?? content.person.name}`}
+/>

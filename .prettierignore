@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+tests/**/*-snapshots/
+pnpm-lock.yaml
+public/
+screenshots/
