@@ -1,5 +1,7 @@
 /** Single source of truth for E2E route coverage. Paths are relative to the site base. */
+import { legalPath } from '../../src/lib/legal/site.ts';
 import { content } from '../../src/site/content.ts';
+import { legalSite } from '../../src/site/legal/index.ts';
 export interface RouteSpec {
   path: string;
   name: string;
@@ -11,7 +13,16 @@ export interface RouteSpec {
  * deploy (scripts/delivery/run.ts): every route must answer 200 with HTML.
  */
 const surname = content.person.name.split(/\s+/).pop() ?? content.person.name;
-export const ROUTES: readonly RouteSpec[] = [{ path: '', name: 'home', h1: new RegExp(surname) }];
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const ROUTES: readonly RouteSpec[] = [
+  { path: '', name: 'home', h1: new RegExp(surname) },
+  // Legal documents (/privacy-policy/, /offer/, /cookie-consent/).
+  ...legalSite.documents.map((d) => ({
+    path: legalPath(d.slug).replace(/^\//, ''),
+    name: d.slug,
+    h1: new RegExp(`^${escape(d.title)}$`),
+  })),
+];
 
 /** Home page sections, in order (anchors used by the header and the menu). */
 export const SITE_SECTIONS = [

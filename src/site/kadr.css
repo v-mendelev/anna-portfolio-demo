@@ -292,3 +292,255 @@ html[data-menu-open] {
   rotate: 0.8deg;
   scale: -1 1;
 }
+
+/*
+ * Legal documents: readable running text (black, 1.6 leading, ~70ch),
+ * numbering in blue as in the rest of KADR, tables that scroll on their own
+ * on phones instead of the page.
+ */
+.legal {
+  max-width: 46rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.legal-title {
+  color: var(--color-volt);
+  font-size: clamp(2rem, 7vw, 3.75rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.legal-meta {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  font-size: 0.9375rem;
+}
+.legal-meta > div {
+  display: flex;
+  gap: 0.5rem;
+}
+.legal-meta dt {
+  font-weight: 800;
+}
+.legal-meta dd {
+  font-weight: 600;
+}
+.legal-print-only {
+  display: none !important;
+}
+.legal-draft {
+  margin-top: 1rem;
+  border: 2px solid var(--color-volt);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+}
+.legal-toc {
+  margin-top: 2rem;
+  border-top: 2px solid var(--color-volt);
+  padding-top: 1rem;
+}
+.legal-toc-title {
+  font-size: 1.125rem;
+  font-weight: 900;
+  color: var(--color-volt);
+}
+.legal-toc ol {
+  margin-top: 0.25rem;
+}
+.legal-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.legal-link:hover {
+  color: var(--color-volt);
+}
+.legal-toc .legal-link {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+}
+.legal-preamble,
+.legal-section {
+  margin-top: 2.5rem;
+}
+.legal-h2 {
+  color: var(--color-volt);
+  font-size: clamp(1.375rem, 4vw, 1.875rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 1rem;
+}
+.legal-clauses {
+  margin-top: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+.legal-clause {
+  display: grid;
+  grid-template-columns: minmax(2.75rem, max-content) 1fr;
+  gap: 0 0.75rem;
+  margin-top: 0.75rem;
+  scroll-margin-top: 1rem;
+}
+.legal-clause .legal-clauses {
+  margin-top: 0.25rem;
+}
+.legal-num {
+  color: var(--color-volt);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.legal-body {
+  min-width: 0;
+}
+.legal-body > * + *,
+.legal-preamble > * + * {
+  margin-top: 0.6rem;
+}
+.legal ul,
+.legal-body ol:not(.legal-clauses) {
+  padding-left: 1.25rem;
+}
+.legal ul {
+  list-style: disc;
+}
+.legal-body ol:not(.legal-clauses) {
+  list-style: decimal;
+}
+.legal-table {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.legal-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.legal-table caption {
+  text-align: left;
+  font-weight: 800;
+  padding-bottom: 0.35rem;
+}
+.legal-table th,
+.legal-table td {
+  border: 1px solid var(--color-pitch);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th {
+  font-weight: 800;
+}
+
+/*
+ * Cookie notice: a bar at the bottom, not a modal (the site stays usable).
+ * Both answers are identical outlined buttons: no nudge towards either.
+ */
+.consent {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 45;
+  border-top: 2px solid var(--color-volt);
+  background: var(--color-paper);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.consent-inner {
+  margin-inline: auto;
+  max-width: var(--container-wide);
+  padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+}
+.consent-title {
+  color: var(--color-volt);
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.consent-text {
+  margin-top: 0.4rem;
+  max-width: 48rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.consent-links {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  font-size: 0.9375rem;
+}
+.consent-links .legal-link {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+}
+.consent-actions {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 40rem) {
+  .consent-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+.consent-btn {
+  justify-content: center;
+}
+
+@media print {
+  .consent,
+  [data-site-header],
+  footer,
+  .legal-toc,
+  .kadr-guides,
+  [data-testid='demo-notice'] {
+    display: none !important;
+  }
+  .legal-print-only {
+    display: flex !important;
+  }
+  .legal,
+  .legal-title,
+  .legal-h2,
+  .legal-num,
+  .legal-link {
+    color: var(--color-pitch);
+    max-width: none;
+  }
+  .legal-section,
+  .legal-clause,
+  .legal-table tr {
+    break-inside: avoid;
+  }
+  .legal-h2 {
+    break-after: avoid;
+  }
+  .legal-link[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-weight: 400;
+  }
+}
+
+/* Unnumbered paragraphs right under a section heading (as in the source). */
+.legal-section > p,
+.legal-section > ul,
+.legal-section > .legal-table {
+  margin-top: 0.6rem;
+}
+/* An unresolved value stays in the sentence, marked, not on its own line. */
+.legal [data-placeholder] {
+  display: inline;
+  background: var(--color-volt-tint);
+  font-weight: 600;
+}

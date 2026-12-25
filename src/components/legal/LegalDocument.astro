@@ -1,0 +1,84 @@
+---
+/**
+ * A legal document page body: title, version and effective date, contents,
+ * numbered sections and clauses exactly as in the source. Generic.
+ */
+import { anchorId, formatDate, type LegalDocument } from '../../lib/legal/document';
+import LegalBlocks from './LegalBlocks.astro';
+import LegalClause from './LegalClause.astro';
+
+export interface Props {
+  doc: LegalDocument;
+  docLink: (slug: string) => { href: string; url: string };
+  /** Canonical URL of this document (printed in the header for print-outs). */
+  url: string;
+}
+
+const { doc, docLink, url } = Astro.props;
+---
+
+<article class="legal" data-legal-document={doc.slug} data-legal-status={doc.status}>
+  <header class="legal-head">
+    <h1 class="legal-title">{doc.title}</h1>
+    <dl class="legal-meta">
+      <div>
+        <dt>Редакция</dt>
+        <dd data-legal-version>{doc.version}</dd>
+      </div>
+      <div>
+        <dt>{doc.dateLabel ?? 'Вступает в силу'}</dt>
+        <dd data-legal-effective>
+          {doc.effectiveDate ? formatDate(doc.effectiveDate) : 'дата не определена'}
+        </dd>
+      </div>
+      <div class="legal-print-only">
+        <dt>Адрес</dt>
+        <dd>{url}</dd>
+      </div>
+    </dl>
+    {doc.status === 'draft' && (
+      <p class="legal-draft" data-legal-draft>
+        Черновик: текст не утверждён и не действует.
+      </p>
+    )}
+  </header>
+
+  {doc.sections.length > 1 && (
+    <nav class="legal-toc" aria-label="Содержание документа">
+      <h2 class="legal-toc-title">Содержание</h2>
+      <ol>
+        {doc.sections.map((s) => (
+          <li>
+            <a href={`#${anchorId('section', s.n)}`} class="legal-link">
+              {s.n}. {s.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )}
+
+  {doc.preamble && (
+    <div class="legal-preamble">
+      <LegalBlocks blocks={doc.preamble} docLink={docLink} />
+    </div>
+  )}
+
+  {doc.sections.map((s) => (
+    <section
+      class="legal-section"
+      id={anchorId('section', s.n)}
+      aria-labelledby={`${anchorId('section', s.n)}-h`}
+    >
+      <h2 class="legal-h2" id={`${anchorId('section', s.n)}-h`}>
+        <span class="legal-num">{s.n}.</span> {s.title}
+      </h2>
+      {s.intro && <LegalBlocks blocks={s.intro} docLink={docLink} />}
+      <ol class="legal-clauses">
+        {s.clauses.map((c) => (
+          <LegalClause clause={c} docLink={docLink} />
+        ))}
+      </ol>
+    </section>
+  ))}
+</article>

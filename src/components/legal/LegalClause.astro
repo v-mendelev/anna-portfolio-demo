@@ -1,0 +1,26 @@
+---
+/** One numbered clause with its own anchor ("#p-5-3"), nested sub-clauses inside. */
+import { anchorId, type Clause } from '../../lib/legal/document';
+import LegalBlocks from './LegalBlocks.astro';
+
+export interface Props {
+  clause: Clause;
+  docLink: (slug: string) => { href: string; url: string };
+}
+
+const { clause, docLink } = Astro.props;
+---
+
+<li class="legal-clause" id={anchorId('clause', clause.n)}>
+  <span class="legal-num">{clause.n}.</span>
+  <div class="legal-body">
+    <LegalBlocks blocks={clause.blocks} docLink={docLink} />
+    {clause.items && clause.items.length > 0 && (
+      <ol class="legal-clauses">
+        {clause.items.map((sub) => (
+          <Astro.self clause={sub} docLink={docLink} />
+        ))}
+      </ol>
+    )}
+  </div>
+</li>

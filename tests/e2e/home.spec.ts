@@ -191,7 +191,8 @@ test.describe('@smoke home page', () => {
       }
       expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     }
-    // Every button on the page does something: menu, menu close or a filter.
+    // Every button on the page does something: menu, menu close, a filter, or
+    // the cookie notice (accept, reject, reopen — tested in consent.spec.ts).
     const buttons = await page
       .locator('button')
       .evaluateAll((els) =>
@@ -199,7 +200,10 @@ test.describe('@smoke home page', () => {
           (b) =>
             !b.hasAttribute('data-menu-toggle') &&
             !b.hasAttribute('data-menu-close') &&
-            !b.hasAttribute('data-filter'),
+            !b.hasAttribute('data-filter') &&
+            !b.hasAttribute('data-consent-accept') &&
+            !b.hasAttribute('data-consent-reject') &&
+            !b.hasAttribute('data-consent-open'),
         ),
       );
     expect(buttons).toHaveLength(0);

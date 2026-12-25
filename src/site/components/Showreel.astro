@@ -27,7 +27,11 @@ const state = mediaState(showreel);
         </p>
       )}
     </div>
-    <div class="kadr-frame relative lg:col-span-7" data-showreel-media={state}>
+    <div
+      class="kadr-frame relative lg:col-span-7"
+      data-showreel-media={state}
+      data-goal-play="showreel_play"
+    >
       <span class="vf" aria-hidden="true"></span>
       <FootageFrame
         tone={{ from: '#0b16a8', to: '#e6e8ff' }}

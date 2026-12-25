@@ -1,0 +1,28 @@
+---
+/** Legal documents: /privacy-policy/, /offer/, /cookie-consent/. */
+import type { GetStaticPaths } from 'astro';
+import type { LegalDocument } from '../../lib/legal/document';
+import DocumentPage from '../../site/components/DocumentPage.astro';
+import SiteLayout from '../../site/components/SiteLayout.astro';
+import { legalSite } from '../../site/legal';
+
+export const getStaticPaths = (() =>
+  legalSite.documents.map((doc) => ({
+    params: { legal: doc.slug },
+    props: { doc },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  doc: LegalDocument;
+}
+
+const { doc } = Astro.props;
+---
+
+<SiteLayout
+  title={doc.title}
+  description={`${doc.title}, редакция ${doc.version}.`}
+  noindex={doc.status === 'draft'}
+>
+  <DocumentPage doc={doc} />
+</SiteLayout>

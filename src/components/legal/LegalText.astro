@@ -1,0 +1,39 @@
+---
+/** Inline legal text: plain runs, bold terms, links, document links, placeholders, sample wording. */
+import type { Text } from '../../lib/legal/document';
+import PlaceholderTag from '../ui/PlaceholderTag.astro';
+
+export interface Props {
+  text: Text;
+  /** Resolves a document slug to its page path and canonical URL. */
+  docLink: (slug: string) => { href: string; url: string };
+}
+
+const { text, docLink } = Astro.props;
+const parts = typeof text === 'string' ? [text] : text;
+---
+
+{parts.map((part) => {
+  if (typeof part === 'string') return part;
+  if ('strong' in part) return <strong>{part.strong}</strong>;
+  if ('placeholder' in part) return <PlaceholderTag detail={part.placeholder} />;
+  if ('sample' in part) return part.sample;
+  if ('href' in part) {
+    const external = part.href.startsWith('https:');
+    return (
+      <a
+        href={part.href}
+        class="legal-link"
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {part.text ?? part.href}
+      </a>
+    );
+  }
+  const target = docLink(part.doc);
+  return (
+    <a href={target.href} class="legal-link" data-doc-link={part.doc}>
+      {part.absolute ? target.url : (part.text ?? target.url)}
+    </a>
+  );
+})}

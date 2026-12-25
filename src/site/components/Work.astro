@@ -33,7 +33,13 @@ const moreWork = isSafeExternalLink(content.moreWork) ? content.moreWork : undef
               Все
             </button>
             {categories.map((c) => (
-              <button type="button" class="kadr-filter" data-filter={c.id} aria-pressed="false">
+              <button
+                type="button"
+                class="kadr-filter"
+                data-filter={c.id}
+                aria-pressed="false"
+                data-goal="portfolio_filter"
+              >
                 {c.label}
               </button>
             ))}
@@ -53,6 +59,7 @@ const moreWork = isSafeExternalLink(content.moreWork) ? content.moreWork : undef
     <ol
       class="kadr-sheet mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4"
       data-project-list
+      data-goal-play="portfolio_play"
     >
       {projects.map((project, index) => (
         <ProjectCard project={project} index={index} />
@@ -68,6 +75,7 @@ const moreWork = isSafeExternalLink(content.moreWork) ? content.moreWork : undef
             target="_blank"
             rel="noopener noreferrer"
             data-testid="more-work-link"
+            data-goal="portfolio_disk"
           >
             <span>{moreWork.label}</span>
             <svg

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { TEST_METRIKA_ID } from './tests/e2e/analytics';
 import { BUILD_SECRET_ENV } from './tests/e2e/build-secrets';
 
 /**
@@ -32,12 +33,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testMatch: /e2e\/(smoke|navigation|home|fonts|mobile|privacy)\.spec\.ts/,
+      testMatch: /e2e\/(smoke|navigation|home|fonts|mobile|privacy|legal|consent)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'mobile-webkit',
-      testMatch: /e2e\/(smoke|navigation|home|fonts|mobile|privacy)\.spec\.ts/,
+      testMatch: /e2e\/(smoke|navigation|home|fonts|mobile|privacy|legal|consent)\.spec\.ts/,
       use: { ...devices['iPhone 13'] },
     },
     {
@@ -65,6 +66,9 @@ export default defineConfig({
       BASE_PATH,
       // Fake build secrets: smoke.spec.ts checks they never reach the built site.
       ...BUILD_SECRET_ENV,
+      // A fake counter: the consent tests check it is never loaded without a
+      // "yes" and only on the production host (Yandex is stubbed in tests).
+      PUBLIC_YANDEX_METRIKA_ID: TEST_METRIKA_ID,
     },
   },
 });

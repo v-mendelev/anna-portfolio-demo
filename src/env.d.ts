@@ -10,6 +10,11 @@ interface ImportMetaEnv {
    * Empty = files from public/media/ (src/lib/media.ts).
    */
   readonly PUBLIC_MEDIA_BASE_URL?: string;
+  /**
+   * Yandex Metrica counter ID (digits). Analytics loads only on the production
+   * host and only after the visitor allows it (src/lib/analytics/metrika.ts).
+   */
+  readonly PUBLIC_YANDEX_METRIKA_ID?: string;
 }
 
 interface ImportMeta {

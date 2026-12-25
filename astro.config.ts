@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { resolveDeployConfig } from './src/lib/deploy/resolve';
+import { legalBuildGate } from './src/lib/legal/gate';
+import { legalSite } from './src/site/legal';
 import { siteConfig } from './src/site/site.config';
 
 // Deploy target is selected with DEPLOY_TARGET (local | github-pages | timeweb).
@@ -13,6 +15,14 @@ const deploy = resolveDeployConfig(
   },
   siteConfig.deploy,
 );
+
+// A production build never ships a draft legal document or an unresolved
+// placeholder (src/lib/legal/gate.ts).
+legalBuildGate(legalSite.documents, {
+  DEPLOY_TARGET: process.env.DEPLOY_TARGET,
+  PUBLIC_SITE_INDEXABLE: process.env.PUBLIC_SITE_INDEXABLE,
+  LEGAL_DRAFTS_ALLOWED: process.env.LEGAL_DRAFTS_ALLOWED,
+});
 
 // https://astro.build/config
 export default defineConfig({

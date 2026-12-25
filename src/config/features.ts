@@ -5,6 +5,8 @@
 export const env = {
   apiBaseUrl: import.meta.env.PUBLIC_API_BASE_URL || undefined,
   indexable: import.meta.env.PUBLIC_SITE_INDEXABLE === 'true',
+  /** Yandex Metrica counter ID as configured (validated at runtime); empty = no analytics. */
+  yandexMetrikaId: import.meta.env.PUBLIC_YANDEX_METRIKA_ID || undefined,
 } as const;
 
 export const features = {

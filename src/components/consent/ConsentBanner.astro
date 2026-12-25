@@ -1,0 +1,72 @@
+---
+/**
+ * Cookie notice: analytics only with the visitor's explicit choice.
+ * Rendered hidden; the script shows it only where analytics can exist at all
+ * (configured counter, production host, not a demo) and no current choice is
+ * stored. Not a modal: the site stays fully usable without a choice.
+ * Both answers are the same kind of button — no preselection, no visual nudge.
+ */
+import { withBase } from '../../lib/paths';
+
+export interface Props {
+  /** Consent version (documents + purposes). */
+  version: string;
+  /** Build-time counter ID (string from env), or undefined. */
+  counterId: string | undefined;
+  /** Hostnames where analytics may run. */
+  allowedHosts: readonly string[];
+  demo: boolean;
+  /** Retention of the choice in calendar months (as the policy states). */
+  maxAgeMonths: number;
+  privacyPath: string;
+  cookiePath: string;
+}
+
+const { version, counterId, allowedHosts, demo, maxAgeMonths, privacyPath, cookiePath } =
+  Astro.props;
+---
+
+<section
+  class="consent"
+  aria-labelledby="consent-title"
+  data-consent-banner
+  data-version={version}
+  data-counter={counterId ?? ''}
+  data-hosts={allowedHosts.join(' ')}
+  data-demo={String(demo)}
+  data-max-age-months={String(maxAgeMonths)}
+  hidden
+>
+  <div class="consent-inner">
+    <h2 id="consent-title" class="consent-title" tabindex="-1" data-consent-title>
+      Cookie и аналитика
+    </h2>
+    <p class="consent-text">
+      С вашего разрешения сайт подключит Яндекс Метрику: cookie и статистика посещений и нажатий.
+      Без него сайт работает так же. Изменить выбор — «Настройки cookie» внизу страницы.
+    </p>
+    <p class="consent-text" data-consent-status hidden></p>
+    <p class="consent-links">
+      <a href={withBase(cookiePath)} class="legal-link">
+        Cookie и аналитика
+      </a>
+      <a href={withBase(privacyPath)} class="legal-link">
+        Политика конфиденциальности
+      </a>
+    </p>
+    <div class="consent-actions">
+      <button type="button" class="kadr-btn consent-btn" data-consent-accept>
+        Разрешить аналитику
+      </button>
+      <button type="button" class="kadr-btn consent-btn" data-consent-reject>
+        Только необходимые
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initConsent } from '../../lib/consent/client';
+
+  initConsent();
+</script>

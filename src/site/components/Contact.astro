@@ -5,11 +5,15 @@
  * it shows a placeholder label (no invented addresses, no dead buttons).
  */
 import PlaceholderTag from '../../components/ui/PlaceholderTag.astro';
+import { isMetrikaGoal } from '../../lib/analytics/metrika';
 import { usableContacts } from '../../lib/portfolio';
 import { content } from '../content';
 
 const { contacts } = content;
 const primary = usableContacts(contacts)[0];
+// Analytics goal per channel: a fixed name (contact_<id>) or none.
+const goal = (id: string): string | undefined =>
+  isMetrikaGoal(`contact_${id}`) ? `contact_${id}` : undefined;
 ---
 
 <section id="contact" class="border-t-2 border-volt">
@@ -28,6 +32,7 @@ const primary = usableContacts(contacts)[0];
         <a
           href={primary.href}
           class="kadr-btn kadr-btn--solid mt-8"
+          data-goal={goal(primary.id)}
           {...(primary.href.startsWith('http')
             ? { target: '_blank', rel: 'noopener noreferrer' }
             : {})}
@@ -45,6 +50,7 @@ const primary = usableContacts(contacts)[0];
               <a
                 href={c.href}
                 class="kadr-tap underline underline-offset-4"
+                data-goal={goal(c.id)}
                 {...(c.href.startsWith('http')
                   ? { target: '_blank', rel: 'noopener noreferrer' }
                   : {})}

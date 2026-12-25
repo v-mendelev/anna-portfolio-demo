@@ -1,7 +1,14 @@
 ---
-/** Footer: name, a way back up, and an honest note while content is pending. */
+/**
+ * Footer: name, permanent links to the legal documents, cookie settings
+ * (shown by the consent script only where analytics exists), a way back up,
+ * and an honest note while content is pending.
+ */
+import { legalPath } from '../../lib/legal/site';
+import { withBase } from '../../lib/paths';
 import { publishedProjects } from '../../lib/portfolio';
 import { content } from '../content';
+import { legalSite } from '../legal';
 
 const { person, showreel } = content;
 const projects = publishedProjects(content.projects);
@@ -30,4 +37,20 @@ const year = new Date().getFullYear();
       Наверх
     </a>
   </div>
+  <nav aria-label="Документы" class="mt-2 text-sm font-semibold" data-legal-nav>
+    <ul class="flex flex-wrap items-center gap-x-1">
+      {legalSite.documents.map((d) => (
+        <li>
+          <a href={withBase(legalPath(d.slug))} class="kadr-tap kadr-link -ml-3 mr-3">
+            {d.shortTitle}
+          </a>
+        </li>
+      ))}
+      <li>
+        <button type="button" class="kadr-tap kadr-link -ml-3" data-consent-open hidden>
+          Настройки cookie
+        </button>
+      </li>
+    </ul>
+  </nav>
 </footer>

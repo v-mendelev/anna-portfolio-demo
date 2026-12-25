@@ -1,0 +1,55 @@
+---
+/** Paragraphs, lists and tables of a legal clause. Tables keep the source's columns. */
+import type { Block } from '../../lib/legal/document';
+import LegalText from './LegalText.astro';
+
+export interface Props {
+  blocks: readonly Block[];
+  docLink: (slug: string) => { href: string; url: string };
+}
+
+const { blocks, docLink } = Astro.props;
+---
+
+{blocks.map((block) => {
+  if ('p' in block)
+    return (
+      <p>
+        <LegalText text={block.p} docLink={docLink} />
+      </p>
+    );
+  if ('list' in block) {
+    const items = block.list.map((t) => (
+      <li>
+        <LegalText text={t} docLink={docLink} />
+      </li>
+    ));
+    return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+  }
+  const { caption, head, rows } = block.table;
+  return (
+    <div class="legal-table" role="region" aria-label={caption ?? 'Таблица'} tabindex="0">
+      <table>
+        {caption && <caption>{caption}</caption>}
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th scope="col">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              {row.map((cell) => (
+                <td>
+                  <LegalText text={cell} docLink={docLink} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+})}

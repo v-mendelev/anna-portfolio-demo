@@ -1,0 +1,50 @@
+---
+/**
+ * Page shell of a legal document: the KADR header reduced to the name and a
+ * way home (section anchors live on the home page), the document, the footer.
+ */
+import LegalDocument from '../../components/legal/LegalDocument.astro';
+import type { LegalDocument as Doc } from '../../lib/legal/document';
+import { legalPath } from '../../lib/legal/site';
+import { withBase } from '../../lib/paths';
+import { content } from '../content';
+import { legalSite } from '../legal';
+import { siteConfig } from '../site.config';
+import SiteFooter from './SiteFooter.astro';
+
+export interface Props {
+  doc: Doc;
+}
+
+const { doc } = Astro.props;
+// Documents cite each other by the canonical production address.
+const productionUrl = siteConfig.deploy.timewebUrl ?? Astro.site?.toString() ?? '/';
+const canonical = (slug: string): string =>
+  new URL(legalPath(slug).replace(/^\//, ''), productionUrl).toString();
+const docLink = (slug: string) => {
+  if (!legalSite.documents.some((d) => d.slug === slug)) {
+    throw new Error(`legal: link to unknown document "${slug}" in ${doc.slug}`);
+  }
+  return { href: withBase(legalPath(slug)), url: canonical(slug) };
+};
+---
+
+<div class="kadr min-h-dvh" id="top">
+  <header class="border-b-2 border-volt bg-paper" data-site-header>
+    <div class="kadr-wrap flex h-14 items-center justify-between gap-6">
+      <a
+        href={withBase('/')}
+        class="kadr-tap kadr-brand text-base font-extrabold tracking-[-0.02em]"
+      >
+        {content.person.name}
+      </a>
+      <a href={withBase('/')} class="kadr-link -mr-3">
+        На главную
+      </a>
+    </div>
+  </header>
+  <main id="main" class="kadr-wrap py-10 lg:py-16" data-testid="page-container">
+    <LegalDocument doc={doc} docLink={docLink} url={canonical(doc.slug)} />
+  </main>
+  <SiteFooter />
+</div>
