@@ -277,6 +277,13 @@ test.describe('@smoke home page', () => {
     const elsewhere = published.filter((p) => p.publication);
     await expect(page.locator('#work [data-publication]')).toHaveCount(elsewhere.length);
     await expect(page.locator('iframe')).toHaveCount(0);
+    // The stills load lazily, so watch the network while they scroll into view.
+    const origin = new URL(page.url()).origin;
+    const foreign: string[] = [];
+    page.on('request', (r) => {
+      const url = r.url();
+      if (/^https?:/.test(url) && new URL(url).origin !== origin) foreign.push(url);
+    });
     for (const p of elsewhere) {
       const pub = p.publication;
       if (!pub) continue;
@@ -286,7 +293,9 @@ test.describe('@smoke home page', () => {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(720);
       const src = await img.getAttribute('src');
-      expect(src).toMatch(/\/media\/work\//);
+      const still = new URL(src ?? '', page.url());
+      expect(still.origin).toBe(origin);
+      expect(still.pathname.endsWith(`/media/${p.poster ?? ''}`), still.pathname).toBe(true);
       expect((await request.get(src ?? '')).status()).toBe(200);
       for (const line of pub.credits) await expect(card).toContainText(line);
       await expect(card.locator('[data-engagement] li')).toHaveText(engagement(pub));
@@ -299,6 +308,7 @@ test.describe('@smoke home page', () => {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
+    expect(foreign).toEqual([]);
   });
 
   test('filters the portfolio by category', async ({ page }) => {
@@ -332,12 +342,16 @@ test.describe('@smoke home page', () => {
       'rgb(0, 0, 0)',
     );
 
+    // The counter counts works, not players: external ones have no video.
+    const status = work.locator('[data-filter-status]');
     for (const c of usedCats) {
       await work.locator(`[data-filter="${c.id}"]`).click();
       await expect(visible).toHaveCount(c.n);
+      await expect(status).toHaveText(`Показано работ: ${c.n}`);
     }
     await work.locator('[data-filter="all"]').click();
     await expect(visible).toHaveCount(published.length);
+    await expect(status).toHaveText(`Показано работ: ${published.length}`);
   });
 
   test('frames each video at its own ratio: vertical 9:16, horizontal wide', async ({ page }) => {
