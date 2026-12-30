@@ -5,10 +5,19 @@
  * each role circled in blue. A project with a video plays in place, framed
  * at its own ratio (vertical 9:16, horizontal 16:9) so nothing is cropped.
  * Roles the owner has not confirmed are not guessed: the card shows none.
+ * A project published elsewhere shows a still that links there: no embed, no
+ * script and no request to that site before the visitor clicks.
  */
 import FootageFrame from '../../components/ui/FootageFrame.astro';
 import PlaceholderTag from '../../components/ui/PlaceholderTag.astro';
-import { frameRatio, sourceLine, type Project } from '../../lib/portfolio';
+import {
+  engagement,
+  frameRatio,
+  isSafeExternalLink,
+  longDate,
+  sourceLine,
+  type Project,
+} from '../../lib/portfolio';
 import { DEMO_PROJECT_LABEL, categoryLabel, roleTitle } from '../content';
 
 export interface Props {
@@ -24,6 +33,10 @@ const meta = [categoryLabel(p.category), p.place, p.duration].filter(Boolean).jo
 const orientation = p.orientation ?? 'horizontal';
 // Attribution the rights holder asked for («Источник: …»); linked only to a URL they gave.
 const source = sourceLine(p.source);
+const pub = p.publication;
+const link =
+  pub && isSafeExternalLink({ label: pub.platform, href: pub.href }) ? pub.href : undefined;
+const counters = pub ? engagement(pub) : [];
 ---
 
 <li
@@ -39,7 +52,7 @@ const source = sourceLine(p.source);
         paint="none"
         ratio={frameRatio(p)}
         class="kadr-slate"
-        description={`Видео «${p.title}»`}
+        description={pub ? `Кадр из ролика «${p.title}»` : `Видео «${p.title}»`}
         video={p.video}
         poster={p.poster}
         sound={p.sound}
@@ -47,7 +60,7 @@ const source = sourceLine(p.source);
         player
         tag={false}
       />
-      {!p.video && (
+      {!p.video && !p.poster && (
         <span class="kadr-frame-no" aria-hidden="true">
           {frameNo}
         </span>
@@ -86,6 +99,37 @@ const source = sourceLine(p.source);
           </li>
         ))}
       </ul>
+    )}
+    {pub && (
+      <div class="mt-3 text-sm leading-snug font-medium" data-publication>
+        {pub.credits.map((line) => (
+          <p>{line}</p>
+        ))}
+        {counters.length > 0 && (
+          <div class="mt-3" data-engagement>
+            <ul class="text-base font-extrabold text-volt">
+              {counters.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+            <p class="mt-1">
+              {pub.platform}, на <time datetime={pub.observed}>{longDate(pub.observed)}</time>
+            </p>
+          </div>
+        )}
+        {link && (
+          <a
+            class="kadr-link kadr-link--on mt-1"
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-describedby={titleId}
+          >
+            Смотреть в {pub.platform}
+            <span class="sr-only"> (откроется в новой вкладке)</span>
+          </a>
+        )}
+      </div>
     )}
     {p.placeholder && (
       <PlaceholderTag detail={DEMO_PROJECT_LABEL} class="mt-1 block text-xs font-semibold" />

@@ -93,6 +93,25 @@ export interface Project extends Media {
   held?: string;
   /** Source attribution requested by the rights holder (their name, optional link). */
   source?: SourceCredit;
+  /**
+   * Work that is watched where it was published, not here: the card shows a still,
+   * who did what and how it was received, and links to the publication.
+   */
+  publication?: Publication;
+}
+
+export interface Publication {
+  /** Name of the platform, e.g. "Instagram". */
+  platform: string;
+  /** Canonical address of the publication, without tracking parameters. */
+  href: string;
+  /** Who filmed and owns the footage, and what the site owner did. */
+  credits: readonly string[];
+  /** Public counters, exactly as seen on `observed`. A counter nobody can see is left out. */
+  likes?: number;
+  comments?: number;
+  /** Day the counters were read (ISO, YYYY-MM-DD). */
+  observed: string;
 }
 
 /** "Источник: <label>", optionally linked (only a URL given by the rights holder). */
@@ -254,6 +273,47 @@ export function publishableTestimonials<T extends Pick<Testimonial, 'permission'
 export function sourceLine(source: SourceCredit | undefined): string | undefined {
   const label = source?.label.trim();
   return label ? `Источник: ${label}` : undefined;
+}
+
+/** "61", "комментарий" → "61 комментарий"; thousands get a no-break space. */
+export function countLabel(n: number, forms: readonly [string, string, string]): string {
+  const [one, few, many] = forms;
+  const d = n % 10;
+  const dd = n % 100;
+  const word = d === 1 && dd !== 11 ? one : d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? few : many;
+  return `${String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0')} ${word}`;
+}
+
+/** Visible lines of a publication's public counters; unknown ones are not shown. */
+export function engagement(p: Pick<Publication, 'likes' | 'comments'>): string[] {
+  return [
+    ...(p.likes === undefined
+      ? []
+      : [countLabel(p.likes, ['отметка «Нравится»', 'отметки «Нравится»', 'отметок «Нравится»'])]),
+    ...(p.comments === undefined
+      ? []
+      : [countLabel(p.comments, ['комментарий', 'комментария', 'комментариев'])]),
+  ];
+}
+
+const MONTHS = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+/** "2026-06-09" → "9 июня 2026" (no locale data needed at build time). */
+export function longDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day ?? ''} ${MONTHS[(month ?? 1) - 1] ?? ''} ${year ?? ''}`;
 }
 
 /** Contact channels that can actually be used (real link present). */

@@ -82,6 +82,11 @@ html[data-menu-open] {
   text-underline-offset: 0.35em;
   transition: text-decoration-color 0.2s ease-out;
 }
+/* A link that stands alone under a card is underlined from the start. */
+.kadr-link--on {
+  padding: 0;
+  text-decoration-color: currentColor;
+}
 .kadr-link:hover {
   color: var(--color-volt);
   text-decoration-color: currentColor;

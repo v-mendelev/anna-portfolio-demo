@@ -1,4 +1,4 @@
-import { publishedProjects } from '../../src/lib/portfolio';
+import { engagement, longDate, publishedProjects } from '../../src/lib/portfolio';
 import { content } from '../../src/site/content';
 import { siteConfig } from '../../src/site/site.config';
 import { expect, test } from './fixtures';
@@ -174,7 +174,7 @@ test.describe('@smoke home page', () => {
   test('every player has a real, playable file; nothing autoplays', async ({ page, request }) => {
     const videos = page.locator('video');
     // Published projects + the showreel (unless withheld).
-    await expect(videos).toHaveCount(published.length + (reelHeld ? 0 : 1));
+    await expect(videos).toHaveCount(published.filter((p) => p.video).length + (reelHeld ? 0 : 1));
     await expect(page.locator('dialog')).toHaveCount(0);
     await expect(page.locator('[data-showreel-media]')).toHaveAttribute(
       'data-showreel-media',
@@ -267,6 +267,37 @@ test.describe('@smoke home page', () => {
       expect(await vf.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
         'linear-gradient',
       );
+    }
+  });
+
+  test('work published elsewhere: a local still, credits, dated counters and a plain link', async ({
+    page,
+    request,
+  }) => {
+    const elsewhere = published.filter((p) => p.publication);
+    await expect(page.locator('#work [data-publication]')).toHaveCount(elsewhere.length);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    for (const p of elsewhere) {
+      const pub = p.publication;
+      if (!pub) continue;
+      const card = page.locator(`#work article[aria-labelledby="project-${p.id}"]`);
+      await expect(card.locator('video')).toHaveCount(0);
+      const img = card.locator('[data-footage] img');
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(720);
+      const src = await img.getAttribute('src');
+      expect(src).toMatch(/\/media\/work\//);
+      expect((await request.get(src ?? '')).status()).toBe(200);
+      for (const line of pub.credits) await expect(card).toContainText(line);
+      await expect(card.locator('[data-engagement] li')).toHaveText(engagement(pub));
+      await expect(card.locator('time')).toHaveAttribute('datetime', pub.observed);
+      await expect(card.locator('time')).toHaveText(longDate(pub.observed));
+      const link = card.locator('a');
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute('href', pub.href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
   });
 

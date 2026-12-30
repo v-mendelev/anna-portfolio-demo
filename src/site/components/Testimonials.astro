@@ -7,31 +7,12 @@
  * and tablets; from 1024 px the three cards form one row of equal height,
  * captions at the bottom.
  */
-import { publishableTestimonials } from '../../lib/portfolio';
+import { longDate, publishableTestimonials } from '../../lib/portfolio';
 import { content } from '../content';
 
 // Only reviews whose authors agreed to publication.
 const testimonials = publishableTestimonials(content.testimonials).filter((t) => !t.placeholder);
 const rating = (value: number) => value.toFixed(1).replace('.', ',');
-const MONTHS = [
-  'января',
-  'февраля',
-  'марта',
-  'апреля',
-  'мая',
-  'июня',
-  'июля',
-  'августа',
-  'сентября',
-  'октября',
-  'ноября',
-  'декабря',
-];
-/** "2026-06-09" → "9 июня 2026" (no locale data needed at build time). */
-const longDate = (iso: string) => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return `${day ?? ''} ${MONTHS[(month ?? 1) - 1] ?? ''} ${year ?? ''}`;
-};
 ---
 
 {testimonials.length > 0 && (

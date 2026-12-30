@@ -2,9 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_CATEGORIES,
+  countLabel,
+  engagement,
   filterProjects,
   formatDuration,
   frameRatio,
+  longDate,
   publishableTestimonials,
   publishedProjects,
   sourceLine,
@@ -116,6 +119,40 @@ describe('rights filters', () => {
     expect(sourceLine({ label: 'Студия' })).toBe('Источник: Студия');
     expect(sourceLine({ label: '  ' })).toBeUndefined();
     expect(sourceLine(undefined)).toBeUndefined();
+  });
+});
+
+describe('publication counters', () => {
+  it('declines nouns and groups thousands', () => {
+    const forms = ['комментарий', 'комментария', 'комментариев'] as const;
+    const said = [0, 1, 2, 5, 11, 12, 21, 61, 112, 1000, 1234567].map((n) => countLabel(n, forms));
+    expect(said).toEqual([
+      '0 комментариев',
+      '1 комментарий',
+      '2 комментария',
+      '5 комментариев',
+      '11 комментариев',
+      '12 комментариев',
+      '21 комментарий',
+      '61 комментарий',
+      '112 комментариев',
+      '1\u00a0000 комментариев',
+      '1\u00a0234\u00a0567 комментариев',
+    ]);
+  });
+
+  it('shows only counters that were seen: a missing one is left out, never zero', () => {
+    expect(engagement({ likes: 2974, comments: 16 })).toEqual([
+      '2\u00a0974 отметки «Нравится»',
+      '16 комментариев',
+    ]);
+    expect(engagement({ likes: 4630 })).toEqual(['4\u00a0630 отметок «Нравится»']);
+    expect(engagement({})).toEqual([]);
+    expect(engagement({ comments: 0 })).toEqual(['0 комментариев']);
+  });
+
+  it('writes the observation date in words', () => {
+    expect(longDate('2026-12-30')).toBe('30 декабря 2026');
   });
 });
 
