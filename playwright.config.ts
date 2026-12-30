@@ -33,12 +33,14 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testMatch: /e2e\/(smoke|navigation|home|fonts|mobile|privacy|legal|consent)\.spec\.ts/,
+      testMatch:
+        /e2e\/(smoke|navigation|home|fonts|mobile|privacy|legal|consent|data-consent)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'mobile-webkit',
-      testMatch: /e2e\/(smoke|navigation|home|fonts|mobile|privacy|legal|consent)\.spec\.ts/,
+      testMatch:
+        /e2e\/(smoke|navigation|home|fonts|mobile|privacy|legal|consent|data-consent)\.spec\.ts/,
       use: { ...devices['iPhone 13'] },
     },
     {
@@ -62,6 +64,7 @@ export default defineConfig({
     stderr: 'pipe',
     env: {
       DEPLOY_TARGET: 'local',
+      COMPONENT_LAB: '1',
       SITE_URL: `http://127.0.0.1:${PORT}`,
       BASE_PATH,
       // Fake build secrets: smoke.spec.ts checks they never reach the built site.

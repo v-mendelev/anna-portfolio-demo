@@ -182,6 +182,12 @@ test.describe('@smoke home page', () => {
     );
     for (const video of await videos.all()) {
       await expect(video).toHaveAttribute('controls', '');
+      // Never muted behind the visitor's back: a video either has sound or no sound controls.
+      await expect(video).not.toHaveAttribute('muted');
+      const key = await video.evaluate((v: HTMLVideoElement) => v.src.split('/media/')[1]);
+      const item = [content.showreel, ...published].find((p) => p.video === key);
+      if (item?.sound) await expect(video).not.toHaveAttribute('data-silent');
+      else await expect(video).toHaveAttribute('data-silent', '');
       await expect(video).toHaveAttribute('preload', 'none');
       await expect(video).not.toHaveAttribute('autoplay');
       const [src, poster] = await video.evaluate((v: HTMLVideoElement) => [v.src, v.poster]);

@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { resolveDeployConfig } from './src/lib/deploy/resolve';
+import { labRoutes } from './src/lib/lab';
 import { legalBuildGate } from './src/lib/legal/gate';
 import { legalSite } from './src/site/legal';
 import { siteConfig } from './src/site/site.config';
@@ -24,6 +25,12 @@ legalBuildGate(legalSite.documents, {
   LEGAL_DRAFTS_ALLOWED: process.env.LEGAL_DRAFTS_ALLOWED,
 });
 
+// Component test pages; only the E2E build asks for them.
+const lab = labRoutes({
+  COMPONENT_LAB: process.env.COMPONENT_LAB,
+  DEPLOY_TARGET: process.env.DEPLOY_TARGET,
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: deploy.site,
@@ -41,6 +48,16 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4321,
   },
+  integrations: [
+    {
+      name: 'component-lab',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          for (const route of lab) injectRoute(route);
+        },
+      },
+    },
+  ],
   vite: {
     plugins: [tailwindcss()],
     build: {

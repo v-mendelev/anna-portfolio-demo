@@ -18,6 +18,11 @@ export interface Media {
   posterAvif?: string;
   /** Video (MP4/H.264 + AAC for the widest support), as a media key. */
   video?: string;
+  /**
+   * The video file has a sound track, cleared for this site. Must match the
+   * file itself; without it the player shows no sound controls.
+   */
+  sound?: boolean;
 }
 
 /** How a video is framed: phone-first vertical or classic horizontal. */

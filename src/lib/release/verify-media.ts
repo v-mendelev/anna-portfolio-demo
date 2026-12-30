@@ -3,8 +3,8 @@
  * - every forbidden media URL (removed or withheld) answers 404 and is not
  *   referenced by the page;
  * - every published media file answers 200;
- * - every published MP4 has no sound track (its `moov` box — at the start of
- *   the file thanks to +faststart — holds no `hdlr` of type `soun`).
+ * - a published MP4 has a sound track exactly when the caller allows it (its `moov` box — at the start of
+ *   the file thanks to +faststart — holds a `hdlr` of type `soun` or not).
  * Uses only HTTP requests; never writes anything.
  */
 
@@ -26,6 +26,8 @@ export interface MediaCheckInput {
   forbiddenKeys: readonly string[];
   /** Published media files relative to /media/, e.g. "work/x/video.mp4". */
   publishedFiles: readonly string[];
+  /** Published files with approved sound; every other video must be silent. */
+  soundAllowed?: readonly string[];
   fetch: MediaFetch;
 }
 
@@ -79,8 +81,11 @@ export async function verifyMedia(input: MediaCheckInput): Promise<MediaCheckRes
       problems.push(`media/${file} answered ${res.status}`);
       continue;
     }
-    if (isVideo && mp4HasSound(new Uint8Array(await res.arrayBuffer())))
-      problems.push(`media/${file} still has a sound track`);
+    if (!isVideo) continue;
+    const sound = mp4HasSound(new Uint8Array(await res.arrayBuffer()));
+    const allowed = input.soundAllowed?.includes(file) ?? false;
+    if (sound && !allowed) problems.push(`media/${file} still has a sound track`);
+    if (!sound && allowed) problems.push(`media/${file} lost its sound track`);
   }
   return { ok: problems.length === 0, problems, checked };
 }

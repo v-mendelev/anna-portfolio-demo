@@ -49,6 +49,8 @@ export interface Props {
    * silent looping clip. Use for showreels and project videos.
    */
   player?: boolean;
+  /** The player's video has a sound track; otherwise its sound controls are hidden. */
+  sound?: boolean;
 }
 
 const {
@@ -67,6 +69,7 @@ const {
   horizon = 'hard',
   paint = 'scene',
   player = false,
+  sound = false,
 } = Astro.props;
 
 const style = [
@@ -92,6 +95,7 @@ const style = [
       src={media(video)}
       poster={poster ? media(poster) : undefined}
       controls
+      data-silent={sound ? undefined : ''}
       playsinline
       preload="none"
       aria-label={description}
@@ -135,6 +139,15 @@ const style = [
 </figure>
 
 <style>
+  /* No sound track, no sound controls: Chrome and Edge would show a mute button
+     that cannot be pressed. Safari hides its own; Firefox has no way to hide
+     its crossed-out loudspeaker, which at least says that there is no sound. */
+  video[data-silent]::-webkit-media-controls-mute-button,
+  video[data-silent]::-webkit-media-controls-volume-slider,
+  video[data-silent]::-webkit-media-controls-volume-control-container {
+    display: none;
+  }
+
   /* Painted stand-in for footage: sky-to-ground grade, a light source and a
      low horizon, so placeholders read as frames rather than flat gradients. */
   .footage-paint {

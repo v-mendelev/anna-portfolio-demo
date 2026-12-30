@@ -1,0 +1,101 @@
+---
+/**
+ * Consent to personal data processing for a form: one required checkbox, never
+ * pre-ticked, with links to the separate consent document and the policy.
+ *
+ * It covers this one purpose only. Accepting the offer or allowing analytics
+ * cookies must never be put into the same checkbox. Place it inside the <form>,
+ * directly before the submit button. Without scripts the browser's own check of
+ * `required` still stops the form.
+ *
+ * Not used on the site yet: there is no form, and the consent document has to be
+ * approved first (docs/PERSONAL-DATA-CONSENT.md).
+ */
+import { withBase } from '../../lib/paths';
+
+export interface Props {
+  /** Unique on the page. */
+  id: string;
+  /** Path of the separate consent document. */
+  consentPath: string;
+  privacyPath: string;
+  name?: string;
+}
+
+const { id, consentPath, privacyPath, name = 'personalDataConsent' } = Astro.props;
+---
+
+<div class="data-consent" data-data-consent>
+  <div class="data-consent-row">
+    <input
+      type="checkbox"
+      id={id}
+      name={name}
+      value="yes"
+      required
+      autocomplete="off"
+      aria-describedby={`${id}-note`}
+      aria-errormessage={`${id}-error`}
+    />
+    <p>
+      <label for={id}>Даю согласие на обработку персональных данных.</label>
+      <a href={withBase(consentPath)} class="legal-link" target="_blank" rel="noopener">
+        Текст согласия<span class="sr-only"> (откроется в новой вкладке)</span>
+      </a>
+    </p>
+  </div>
+  <p id={`${id}-note`} class="data-consent-note">
+    Как обрабатываются данные —{' '}
+    <a href={withBase(privacyPath)} class="legal-link" target="_blank" rel="noopener">
+      Политика обработки персональных данных<span class="sr-only">(откроется в новой вкладке)</span>
+    </a>
+  </p>
+  <p id={`${id}-error`} class="data-consent-error" role="alert" data-data-consent-error></p>
+</div>
+
+<style>
+  .data-consent {
+    max-width: 38rem;
+    color: var(--color-ink);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .data-consent-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .data-consent input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--color-volt);
+    cursor: pointer;
+  }
+  .data-consent label {
+    cursor: pointer;
+  }
+  .data-consent input[aria-invalid='true'] {
+    outline: 3px solid var(--color-volt);
+    outline-offset: 3px;
+  }
+  .data-consent-note {
+    margin-top: 0.5rem;
+    padding-left: 2.25rem;
+    font-size: 0.875rem;
+  }
+  .data-consent-error {
+    padding-left: 2.25rem;
+    font-weight: 700;
+  }
+  .data-consent-error:not(:empty) {
+    margin-top: 0.5rem;
+  }
+</style>
+
+<script>
+  import { initDataConsent } from '../../lib/forms/data-consent';
+
+  initDataConsent();
+</script>

@@ -1,0 +1,46 @@
+---
+/**
+ * Lab page for DataConsent (src/lib/lab.ts). Not the feedback form: its only
+ * field is there to test the order of errors. Nothing is ever sent.
+ */
+import DataConsent from '../../../src/components/forms/DataConsent.astro';
+import BaseLayout from '../../../src/layouts/BaseLayout.astro';
+import '../../../src/site/kadr.css';
+---
+
+<BaseLayout title="Проверка согласия" noindex bodyClass="kadr">
+  <main id="main" class="kadr-wrap py-16">
+    <h1 class="kadr-h2">Проверка согласия</h1>
+    <form class="mt-8 grid max-w-xl gap-6" data-lab-form>
+      <fieldset>
+        <label for="lab-field" class="block font-medium">
+          Поле
+        </label>
+        <input id="lab-field" name="field" required class="mt-1 w-full border-2 border-volt p-2" />
+      </fieldset>
+      <DataConsent
+        id="lab-consent"
+        consentPath="/lab/consent-text/"
+        privacyPath="/privacy-policy/"
+      />
+      <p class="flex flex-wrap gap-4">
+        <button class="kadr-btn">Отправить</button>
+        <button type="reset" class="kadr-btn">
+          Сбросить
+        </button>
+      </p>
+      <output data-lab-output></output>
+    </form>
+  </main>
+</BaseLayout>
+
+<script>
+  import { isDataConsentGiven } from '../../../src/lib/forms/data-consent';
+
+  const form = document.querySelector<HTMLFormElement>('[data-lab-form]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const out = form.querySelector('[data-lab-output]');
+    if (out) out.textContent = `submitted, consent: ${isDataConsentGiven(form)}`;
+  });
+</script>

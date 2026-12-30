@@ -1,7 +1,11 @@
 /** Single source of truth for E2E route coverage. Paths are relative to the site base. */
-import { legalPath } from '../../src/lib/legal/site.ts';
-import { content } from '../../src/site/content.ts';
-import { legalSite } from '../../src/site/legal/index.ts';
+import './node-imports.ts';
+
+// After the line above: static imports would be resolved before it runs.
+const { legalPath } = await import('../../src/lib/legal/site.ts');
+const { content } = await import('../../src/site/content.ts');
+const { legalSite } = await import('../../src/site/legal/index.ts');
+
 export interface RouteSpec {
   path: string;
   name: string;

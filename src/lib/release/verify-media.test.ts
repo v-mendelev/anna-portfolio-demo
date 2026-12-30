@@ -65,6 +65,21 @@ describe('verifyMedia (post-deploy)', () => {
     ]);
   });
 
+  it('accepts sound in the allowed file only, and misses it when it is gone', async () => {
+    const files = (body: Uint8Array) => ({
+      '': { body: '<html></html>' },
+      'media/work/ok/video.mp4': { body },
+      'media/work/ok/poster.webp': { body: 'img' },
+    });
+    const run = (body: Uint8Array, soundAllowed: string[]) =>
+      verifyMedia({ ...base, soundAllowed, fetch: site(files(body)).fetch });
+    expect((await run(SOUND, ['work/ok/video.mp4'])).problems).toEqual([]);
+    expect((await run(SOUND, ['work/other/video.mp4'])).problems).toHaveLength(1);
+    expect((await run(SILENT, ['work/ok/video.mp4'])).problems).toEqual([
+      'media/work/ok/video.mp4 lost its sound track',
+    ]);
+  });
+
   it('fails when a published video still carries sound, or a file is missing', async () => {
     const { fetch } = site({
       '': { body: '' },
