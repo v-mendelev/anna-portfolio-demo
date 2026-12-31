@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { isOwnCancellation } from './issues';
 
 interface Fixtures {
   /**
@@ -7,6 +8,8 @@ interface Fixtures {
    * in test.use() as a [value, options] tuple.
    */
   allowedIssue: RegExp | null;
+  /** Path of the page under test that redirects at once (see issues.ts). */
+  leaving: string | null;
   pageIssues: string[];
 }
 
@@ -17,8 +20,9 @@ interface Fixtures {
  */
 export const test = base.extend<Fixtures>({
   allowedIssue: [null, { option: true }],
+  leaving: [null, { option: true }],
   pageIssues: [
-    async ({ page, baseURL, allowedIssue }, use) => {
+    async ({ page, baseURL, allowedIssue, leaving }, use) => {
       const issues: string[] = [];
       const origin = baseURL ? new URL(baseURL).origin : '';
       page.on('console', (msg) => {
@@ -26,7 +30,14 @@ export const test = base.extend<Fixtures>({
       });
       page.on('pageerror', (err) => issues.push(`pageerror: ${err.message}`));
       page.on('requestfailed', (req) => {
-        if (req.url().startsWith(origin)) issues.push(`request failed: ${req.url()}`);
+        const failed = {
+          url: req.url(),
+          reason: req.failure()?.errorText ?? '',
+          mainDocument: req.isNavigationRequest() && req.frame() === page.mainFrame(),
+        };
+        const from = leaving === null ? null : new URL(leaving, baseURL).href;
+        if (failed.url.startsWith(origin) && !isOwnCancellation(failed, from))
+          issues.push(`request failed: ${failed.url}`);
       });
       page.on('response', (res) => {
         const url = res.url();

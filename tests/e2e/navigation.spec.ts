@@ -14,20 +14,20 @@ test.describe('@smoke navigation', () => {
     await expect(page.locator('meta[http-equiv="refresh"]')).toHaveCount(0);
   });
 
-  test.describe('old links', () => {
-    // The redirect page leaves while it is still loading, so the browser may report its
-    // own document as cancelled. Only that request is excused; the arrival is asserted.
-    test.use({ allowedIssue: /^request failed: \S+\/design\/(?:[a-z]+\/)?(?:#\S*)?$/ });
-
-    for (const path of LEGACY_PATHS) {
-      test(`old link ${path} redirects to the home page`, async ({ page, baseURL }) => {
+  for (const path of LEGACY_PATHS) {
+    test.describe(`old link ${path}`, () => {
+      test.use({ leaving: path });
+      test('redirects to the home page', async ({ page, baseURL }) => {
         await page.goto(path);
         await expect(page).toHaveURL(baseURL ?? '');
         await expect(page.locator('h1')).toHaveText(NAME);
       });
-    }
+    });
+  }
 
-    test('an old link with a section anchor keeps the anchor', async ({ page, baseURL }) => {
+  test.describe('old link with a section anchor', () => {
+    test.use({ leaving: 'design/cinematic/' });
+    test('keeps the anchor', async ({ page, baseURL }) => {
       await page.goto('design/cinematic/#work');
       await expect(page).toHaveURL(`${baseURL}#work`);
       await expect(page.locator('#work h2')).toBeInViewport();

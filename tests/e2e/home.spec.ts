@@ -292,11 +292,12 @@ test.describe('@smoke home page', () => {
       const img = card.locator('[data-footage] img');
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(720);
-      const src = await img.getAttribute('src');
-      const still = new URL(src ?? '', page.url());
+      // What the browser chose to show, not only what the markup offers.
+      const src = await img.evaluate((i: HTMLImageElement) => i.currentSrc);
+      const still = new URL(src, page.url());
       expect(still.origin).toBe(origin);
       expect(still.pathname.endsWith(`/media/${p.poster ?? ''}`), still.pathname).toBe(true);
-      expect((await request.get(src ?? '')).status()).toBe(200);
+      expect((await request.get(src)).status()).toBe(200);
       for (const line of pub.credits) await expect(card).toContainText(line);
       await expect(card.locator('[data-engagement] li')).toHaveText(engagement(pub));
       await expect(card.locator('time')).toHaveAttribute('datetime', pub.observed);
